@@ -2,25 +2,30 @@ import {createToken, findToken, revokeToken} from "../services/refreshToken.serv
 
 import { generateAccessToken } from "../utils/jwt.js";
 
-export const refreshToken = async (req, res) => {
-
+export const create = async (req, res) => {
     try{
-        const { refreshToken } = req.body;
-        const storedToken = await validateToken(refreshToken);
-
-        const accessToken = generateToken({
-        id: storedToken.student_id
-    });
-    const newRefreshToken = await createToken(
-        storedToken.student_id,
-    )
-    await revokeToken(refreshToken.id);
-
-    res.status(200).json({
-        accessToken,
-        refreshToken: newRefreshToken.token
-    });
-    }catch (error) {
+        const { studentId } = req.body;
+        const refreshToken = await createToken(studentId);
+        res.status(201).json({ refreshToken });
+    } catch (error) {
         next(error);
-}
+    }
+
+};
+
+export const validate = async (req, res) => {
+    try {
+        const { refreshToken } = req.body;
+        const storedToken = await findToken(refreshToken);
+        if (!storedToken) {
+            return res.status(401).json({ error: "Invalid refresh token" });
+        }
+        const accessToken = generateAccessToken({
+            id: storedToken.student_id
+        });
+        console.log("Access Token generated:", accessToken);
+        res.status(200).json({ accessToken });
+    } catch (error) {
+        next(error);
+    }
 };
