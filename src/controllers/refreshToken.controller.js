@@ -23,7 +23,7 @@ export const validate = async (req, res) => {
         const accessToken = generateAccessToken({
             id: storedToken.student_id
         });
-        console.log("Access Token generated:", accessToken);
+        console.log("Access Token generated:", );
         res.status(200).json({ accessToken });
     } catch (error) {
         next(error);
